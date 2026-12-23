@@ -116,40 +116,39 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             />
           </svg>
 
-          {/* 0.0–0.8s+: Tiny Rim-Orbiting Light Particles */}
+          {/* 0.0–0.8s: Crisp Rim Light Accent */}
           {!prefersReducedMotion && (
             <motion.div
               aria-hidden="true"
               initial={{ rotate: 0, opacity: 0 }}
-              animate={{ rotate: 360, opacity: [0, 1, 1, 0] }}
+              animate={{ rotate: 360, opacity: [0, 0.9, 0.85, 0] }}
               transition={{
-                rotate: { duration: 2.4, ease: 'linear', repeat: Infinity },
-                opacity: { duration: 2.3, times: [0, 0.12, 0.8, 1] },
+                rotate: { duration: 2.2, ease: 'linear', repeat: Infinity },
+                opacity: { duration: 2.1, times: [0, 0.15, 0.78, 1] },
               }}
               className="absolute inset-0 pointer-events-none"
             >
-              <span className="absolute top-[5px] left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#00E5FF] shadow-[0_0_10px_#00E5FF]" />
-              <span className="absolute bottom-[10px] right-[26px] w-1.5 h-1.5 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
-              <span className="absolute top-[36px] left-[18px] w-1 h-1 rounded-full bg-[#67E8F9] shadow-[0_0_6px_#00E5FF]" />
+              <span className="absolute top-[5px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF]" />
+              <span className="absolute bottom-[8px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]" />
             </motion.div>
           )}
 
           {/* Centered Circular Medallion (168px) with Cyan Neon Border */}
           <motion.div
-            initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.84 }}
+            initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
             animate={{
               opacity: 1,
               scale: 1,
               boxShadow: [
                 '0 0 18px rgba(0,229,255,0.45)',
-                '0 0 34px rgba(0,229,255,0.8)',
-                '0 0 28px rgba(16,185,129,0.55)',
+                '0 0 32px rgba(0,229,255,0.75)',
+                '0 0 26px rgba(16,185,129,0.5)',
               ],
             }}
             transition={{
-              opacity: { delay: prefersReducedMotion ? 0 : 0.25, duration: 0.45 },
-              scale: { delay: prefersReducedMotion ? 0 : 0.25, duration: 0.55, ease: [0.16, 1, 0.3, 1] },
-              boxShadow: { delay: 0.8, duration: 1.4, ease: 'easeInOut' },
+              opacity: { delay: prefersReducedMotion ? 0 : 0.2, duration: 0.4 },
+              scale: { delay: prefersReducedMotion ? 0 : 0.2, duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+              boxShadow: { delay: 0.8, duration: 1.3, ease: 'easeInOut' },
             }}
             className="relative w-[168px] h-[168px] rounded-full border-2 border-[#00E5FF] bg-[#0A0E17] overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(0,229,255,0.65)]"
           >
@@ -157,43 +156,47 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             <motion.div
               initial={
                 prefersReducedMotion
-                  ? { opacity: 1, scale: 1, rotate: 0, clipPath: 'inset(0 0% 0 0)' }
+                  ? { opacity: 1, scale: 1, clipPath: 'inset(0 0% 0 0)' }
                   : {
                       opacity: 0,
-                      scale: 0.85,
-                      rotate: -4,
+                      scale: 0.92,
                       clipPath: 'inset(0 100% 0 0)',
                     }
               }
               animate={{
                 opacity: 1,
                 scale: 1,
-                rotate: 0,
                 clipPath: ['inset(0 100% 0 0)', 'inset(0 48% 0 0)', 'inset(0 0% 0 0)'],
               }}
               transition={{
                 delay: prefersReducedMotion ? 0 : 0.72,
-                duration: prefersReducedMotion ? 0.1 : 0.85,
+                duration: prefersReducedMotion ? 0.1 : 0.82,
                 times: [0, 0.45, 1],
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="w-full h-full flex items-center justify-center"
+              className="w-full h-full flex items-center justify-center bg-[#0A0E17]"
             >
               <img
                 src="/assets/aistudio/AttendCraft_1a19fc3f.png"
                 alt="AttendCraft monogram logo"
-                className="w-full h-full object-cover scale-[1.16] pointer-events-none"
+                className="w-full h-full object-cover scale-[1.18] pointer-events-none"
                 draggable={false}
               />
             </motion.div>
+
+            {/* Inner dark rim mask to prevent any white outer edge from source image */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-[#0A0E17]"
+            />
 
             {/* Metallic Neon Shine Sweep across the Monogram & Exit Wipe */}
             {!prefersReducedMotion && (
               <motion.div
                 aria-hidden="true"
                 initial={{ x: '-140%', opacity: 0 }}
-                animate={{ x: ['-140%', '150%'], opacity: [0, 0.75, 0] }}
-                transition={{ delay: 1.25, duration: 0.7, ease: 'easeInOut' }}
+                animate={{ x: ['-140%', '150%'], opacity: [0, 0.7, 0] }}
+                transition={{ delay: 1.25, duration: 0.65, ease: 'easeInOut' }}
                 className="pointer-events-none absolute inset-y-0 w-16 -skew-x-12 bg-gradient-to-r from-transparent via-[#00E5FF]/35 to-transparent"
               />
             )}

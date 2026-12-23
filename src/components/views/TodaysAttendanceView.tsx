@@ -16,6 +16,7 @@ import {
   AttendanceLog,
   LogStatus,
   Profile,
+  Semester,
   Subject,
   TimetableSlot,
 } from '../../types/attendstack';
@@ -25,9 +26,13 @@ import { ProgressRing } from '../ui/Primitives';
 
 interface TodaysAttendanceViewProps {
   profile: Profile;
+  semester: Semester;
   subjects: Subject[];
   timetableSlots: TimetableSlot[];
   attendanceLogs: AttendanceLog[];
+  focusedDate?: string | null;
+  onClearFocusedDate?: () => void;
+  onUpdateSemester: (patch: Partial<Semester>) => void;
   onSaveDayLogs: (
     dateIso: string,
     entries: Array<{ subject_id: string; period_no: number; hours: number; status: LogStatus }>,
@@ -44,13 +49,24 @@ function toIsoDate(d: Date): string {
 
 export function TodaysAttendanceView({
   profile,
+  semester,
   subjects,
   timetableSlots,
   attendanceLogs,
+  focusedDate,
+  onClearFocusedDate,
+  onUpdateSemester,
   onSaveDayLogs,
   onNavigate,
 }: TodaysAttendanceViewProps) {
-  const [selectedDate, setSelectedDate] = useState<string>(() => toIsoDate(new Date()));
+  const [selectedDate, setSelectedDate] = useState<string>(() => focusedDate || toIsoDate(new Date()));
+
+  useEffect(() => {
+    if (focusedDate) {
+      setSelectedDate(focusedDate);
+      onClearFocusedDate?.();
+    }
+  }, [focusedDate, onClearFocusedDate]);
 
   const selectedDateObj = useMemo(() => new Date(`${selectedDate}T00:00:00`), [selectedDate]);
   const jsDay = selectedDateObj.getDay(); // 0=Sun..6=Sat
@@ -129,6 +145,17 @@ export function TodaysAttendanceView({
       }),
     [attendanceLogs, profile],
   );
+
+  const semesterRangeMetrics = useMemo(() => {
+    const scoped = attendanceLogs.filter(
+      (l) => l.date >= semester.start_date && l.date <= semester.end_date,
+    );
+    return calculateAttendanceMetrics(scoped, {
+      targetPercentage: profile.target_percentage,
+      odCountsAsPresent: profile.od_counts_as_present,
+      fineRule: profile.fine_rule,
+    });
+  }, [attendanceLogs, semester.start_date, semester.end_date, profile]);
 
   const draftCounts = useMemo(() => {
     let p = 0;
@@ -351,6 +378,84 @@ export function TodaysAttendanceView({
             </div>
           </section>
 
+          {/* Semester Start -> End Dates & Totals */}
+          <section className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex flex-col gap-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-display text-sm font-semibold text-on-surface">
+                Sem Start → End Summary
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('report')}
+                className="text-xs font-semibold text-primary hover:underline whitespace-nowrap"
+              >
+                Full Day-by-Day Log →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-on-surface-variant">Date of Sem Start</span>
+                <input
+                  type="date"
+                  value={semester.start_date}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) return;
+                    onUpdateSemester({
+                      start_date: val,
+                      end_date: semester.end_date < val ? val : semester.end_date,
+                    });
+                  }}
+                  className="min-h-[38px] px-2.5 rounded-xl bg-surface-low border border-outline-variant text-xs font-semibold text-on-surface tabular-nums"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-on-surface-variant">Date of Sem End</span>
+                <input
+                  type="date"
+                  min={semester.start_date}
+                  value={semester.end_date}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) return;
+                    onUpdateSemester({
+                      end_date: val < semester.start_date ? semester.start_date : val,
+                    });
+                  }}
+                  className="min-h-[38px] px-2.5 rounded-xl bg-surface-low border border-outline-variant text-xs font-semibold text-on-surface tabular-nums"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="bg-surface-low rounded-xl py-2 px-1">
+                <div className="font-display text-sm font-bold text-success tabular-nums">
+                  {semesterRangeMetrics.present}h
+                </div>
+                <div className="text-[11px] text-on-surface-variant">Present</div>
+              </div>
+              <div className="bg-surface-low rounded-xl py-2 px-1">
+                <div className="font-display text-sm font-bold text-danger tabular-nums">
+                  {semesterRangeMetrics.absent}h
+                </div>
+                <div className="text-[11px] text-on-surface-variant">Absent</div>
+              </div>
+              <div className="bg-surface-low rounded-xl py-2 px-1">
+                <div className="font-display text-sm font-bold text-primary tabular-nums">
+                  {semesterRangeMetrics.od}h
+                </div>
+                <div className="text-[11px] text-on-surface-variant">OD</div>
+              </div>
+              <div className="bg-surface-low rounded-xl py-2 px-1">
+                <div className="font-display text-sm font-bold text-warning tabular-nums">
+                  {semesterRangeMetrics.holiday}h
+                </div>
+                <div className="text-[11px] text-on-surface-variant">Holiday</div>
+              </div>
+            </div>
+          </section>
+
           <button
             type="button"
             onClick={() => onNavigate('timetable')}
@@ -380,7 +485,7 @@ export function TodaysAttendanceView({
               {DAY_NAMES[dayOfWeek]} Classes
             </h2>
             <span className="text-xs text-on-surface-variant tabular-nums">
-              {daySlots.length} periods · Tap P, A, or OD
+              {daySlots.length} periods · Tap P, A, OD, or H
             </span>
           </div>
 
@@ -390,9 +495,9 @@ export function TodaysAttendanceView({
             return (
               <article
                 key={slot.id}
-                className="bg-surface-card border border-outline-variant rounded-2xl px-5 py-4 flex items-center justify-between gap-4 hover:border-outline transition-colors"
+                className="bg-surface-card border border-outline-variant rounded-2xl px-4 sm:px-5 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:border-outline transition-colors"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <span
                     className="w-1.5 h-10 rounded-full shrink-0"
                     style={{ backgroundColor: subject?.color ?? 'var(--color-primary)' }}
@@ -428,6 +533,7 @@ export function TodaysAttendanceView({
                       { key: 'present', label: 'P' },
                       { key: 'absent', label: 'A' },
                       { key: 'od', label: 'OD' },
+                      { key: 'holiday', label: 'H' },
                     ] as Array<{ key: LogStatus; label: string }>
                   ).map((pill) => (
                     <button
@@ -437,7 +543,7 @@ export function TodaysAttendanceView({
                         setDraftStatuses((prev) => ({ ...prev, [slot.period_no]: pill.key }))
                       }
                       aria-pressed={activeStatus === pill.key}
-                      className={`min-h-[40px] min-w-[42px] px-3 rounded-full text-xs font-semibold transition-colors duration-150 ${pillClass(
+                      className={`min-h-[40px] min-w-[38px] px-2.5 rounded-full text-xs font-semibold transition-colors duration-150 ${pillClass(
                         activeStatus === pill.key,
                         pill.key,
                       )}`}

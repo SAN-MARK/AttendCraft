@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   AlertTriangle,
   CheckCircle2,
+  CalendarDays,
 } from 'lucide-react';
 import { Profile, Semester, Subject } from '../../types/attendstack';
 import { DEGREES, SUBJECT_COLORS, UNIVERSITIES } from '../../data/seedData';
@@ -32,6 +33,8 @@ export function SetupWizardView({
     ...profile,
     fine_rule: { ...profile.fine_rule },
   });
+  const [draftStartDate, setDraftStartDate] = useState<string>(semester.start_date);
+  const [draftEndDate, setDraftEndDate] = useState<string>(semester.end_date);
   const [draftSubjects, setDraftSubjects] = useState<Subject[]>(() =>
     subjects.map((s) => ({ ...s })),
   );
@@ -89,10 +92,15 @@ export function SetupWizardView({
   };
 
   const handleFinish = () => {
+    const safeStart = draftStartDate || semester.start_date;
+    const safeEnd =
+      draftEndDate && draftEndDate >= safeStart ? draftEndDate : safeStart;
     const nextSemester: Semester = {
       ...semester,
       number: draftProfile.current_semester,
       name: `Sem ${draftProfile.current_semester}`,
+      start_date: safeStart,
+      end_date: safeEnd,
     };
     onCompleteSetup(draftProfile, nextSemester, draftSubjects);
   };
@@ -224,6 +232,56 @@ export function SetupWizardView({
                 className="bg-transparent font-display text-base font-semibold text-on-surface focus:outline-none"
               />
             </label>
+          </div>
+
+          <div className="bg-surface-card border border-outline-variant rounded-2xl p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-xs font-semibold text-on-surface">
+                  Semester Dates (Start → End)
+                </span>
+              </div>
+              <span className="text-[11px] text-on-surface-variant tabular-nums">
+                Tracks Present, Absent, OD &amp; Holiday across this span
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-on-surface-variant">
+                  Date of Sem Start
+                </span>
+                <input
+                  type="date"
+                  value={draftStartDate}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) return;
+                    setDraftStartDate(val);
+                    if (draftEndDate && draftEndDate < val) {
+                      setDraftEndDate(val);
+                    }
+                  }}
+                  className="min-h-[42px] px-3 rounded-xl bg-surface-low border border-outline-variant text-sm font-semibold text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-on-surface-variant">
+                  Date of Sem End
+                </span>
+                <input
+                  type="date"
+                  min={draftStartDate}
+                  value={draftEndDate}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (!val) return;
+                    setDraftEndDate(val < draftStartDate ? draftStartDate : val);
+                  }}
+                  className="min-h-[42px] px-3 rounded-xl bg-surface-low border border-outline-variant text-sm font-semibold text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                />
+              </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

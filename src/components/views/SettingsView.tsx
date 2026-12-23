@@ -14,6 +14,7 @@ import {
   AppView,
   AttendStackStoreState,
   Profile,
+  Semester,
   ThemeMode,
   UserPreferences,
 } from '../../types/attendstack';
@@ -26,6 +27,7 @@ interface SettingsViewProps {
   state: AttendStackStoreState;
   onChangeTheme: (theme: ThemeMode) => void;
   onUpdateProfile: (patch: Partial<Profile>) => void;
+  onUpdateSemester: (patch: Partial<Semester>) => void;
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onLoadDemoData: () => void;
   onImportState: (next: AttendStackStoreState) => void;
@@ -38,6 +40,7 @@ export function SettingsView({
   state,
   onChangeTheme,
   onUpdateProfile,
+  onUpdateSemester,
   onUpdatePreferences,
   onLoadDemoData,
   onImportState,
@@ -240,6 +243,42 @@ export function SettingsView({
           <section className="flex flex-col gap-3" aria-label="Academic Rules">
             <h2 className="font-display text-base font-semibold text-on-surface">Academic Rules</h2>
             <div className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex flex-col gap-5">
+              {/* Semester Dates */}
+              <div className="grid grid-cols-2 gap-3 pb-4 border-b border-outline-variant">
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-on-surface-variant">Date of Sem Start</span>
+                  <input
+                    type="date"
+                    value={semester.start_date}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) return;
+                      onUpdateSemester({
+                        start_date: val,
+                        end_date: semester.end_date < val ? val : semester.end_date,
+                      });
+                    }}
+                    className="min-h-[40px] px-3 rounded-xl bg-surface-high border border-outline-variant font-display text-xs sm:text-sm font-semibold text-on-surface tabular-nums"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-on-surface-variant">Date of Sem End</span>
+                  <input
+                    type="date"
+                    min={semester.start_date}
+                    value={semester.end_date}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) return;
+                      onUpdateSemester({
+                        end_date: val < semester.start_date ? semester.start_date : val,
+                      });
+                    }}
+                    className="min-h-[40px] px-3 rounded-xl bg-surface-high border border-outline-variant font-display text-xs sm:text-sm font-semibold text-on-surface tabular-nums"
+                  />
+                </label>
+              </div>
+
               {/* Daily Hours Stepper */}
               <div className="flex items-center justify-between gap-4">
                 <div>

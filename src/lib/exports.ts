@@ -163,7 +163,7 @@ export function exportAttendanceSheetPdf(
   doc.setTextColor(15, 23, 42);
   doc.setFontSize(11);
   doc.text(
-    `Totals — Present: ${summary.present}h | OD: ${summary.od}h | Absent: ${summary.absent}h | Conducted: ${summary.conducted}h | Overall: ${summary.percent.toFixed(1)}% (${summary.status})`,
+    `Totals (${semester.start_date} to ${semester.end_date}) — Present: ${summary.present}h | Absent: ${summary.absent}h | OD: ${summary.od}h | Holiday: ${summary.holiday}h | Conducted: ${summary.conducted}h (${summary.percent.toFixed(1)}%)`,
     40,
     finalY + 26,
   );
@@ -181,13 +181,17 @@ export function exportSemesterReportPdf(
   subjects: Subject[],
   logs: AttendanceLog[],
 ): { fileName: string; sizeLabel: string } {
-  const overall = calculateAttendanceMetrics(logs, {
+  const scopedLogs = logs.filter(
+    (l) => l.date >= semester.start_date && l.date <= semester.end_date,
+  );
+
+  const overall = calculateAttendanceMetrics(scopedLogs, {
     targetPercentage: profile.target_percentage,
     odCountsAsPresent: profile.od_counts_as_present,
     fineRule: profile.fine_rule,
   });
 
-  const breakdown = calculateSubjectBreakdown(subjects, logs, {
+  const breakdown = calculateSubjectBreakdown(subjects, scopedLogs, {
     targetPercentage: profile.target_percentage,
     odCountsAsPresent: profile.od_counts_as_present,
     fineRule: profile.fine_rule,
@@ -199,31 +203,32 @@ export function exportSemesterReportPdf(
   doc.setFontSize(11);
   doc.setTextColor(80);
   doc.text(
-    `${profile.university} • ${profile.degree} ${semester.name} • ${profile.full_name} (${profile.register_no})`,
+    `${profile.university} • ${profile.degree} ${semester.name} (${semester.start_date} to ${semester.end_date}) • ${profile.full_name} (${profile.register_no})`,
     40,
     66,
   );
   doc.text(
-    `Exam Eligibility: ${overall.examEligibility} (${overall.percent.toFixed(1)}% effective, ${overall.od} OD hours included) • Target: ${profile.target_percentage}%`,
+    `Totals — Present: ${overall.present}h | Absent: ${overall.absent}h | OD: ${overall.od}h | Holiday: ${overall.holiday}h • Overall: ${overall.percent.toFixed(1)}% (${overall.examEligibility})`,
     40,
     84,
   );
 
   autoTable(doc, {
     startY: 104,
-    head: [['Code', 'Subject', 'Present', 'OD', 'Absent', 'Conducted', '%', 'Status', 'Fine Risk']],
+    head: [['Code', 'Subject', 'Present', 'Absent', 'OD', 'Holiday', 'Conducted', '%', 'Status', 'Fine Risk']],
     body: breakdown.map((b) => [
       b.subject.code,
       b.subject.name,
       String(b.present),
-      String(b.od),
       String(b.absent),
+      String(b.od),
+      String(b.holiday),
       String(b.conducted),
       `${b.percent.toFixed(1)}%`,
       b.status,
       b.projectedFine > 0 ? `Rs. ${b.projectedFine}` : 'Nil',
     ]),
-    styles: { fontSize: 9, cellPadding: 6 },
+    styles: { fontSize: 8.5, cellPadding: 5 },
     headStyles: { fillColor: [10, 14, 23], textColor: [0, 229, 255] },
   });
 

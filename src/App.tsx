@@ -46,6 +46,7 @@ import { SettingsView } from './components/views/SettingsView';
 export default function App() {
   const [state, setState] = useState<AttendStackStoreState>(() => loadStoredState());
   const [activeView, setActiveView] = useState<AppView>('today');
+  const [focusedAttendanceDate, setFocusedAttendanceDate] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [showSplash, setShowSplash] = useState<boolean>(() => {
     try {
@@ -91,6 +92,12 @@ export default function App() {
 
   const handleNavigate = (view: AppView) => {
     setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenDateInToday = (dateIso: string) => {
+    setFocusedAttendanceDate(dateIso);
+    setActiveView('today');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -325,6 +332,13 @@ export default function App() {
     }));
   };
 
+  const handleUpdateSemester = (patch: Partial<Semester>) => {
+    setState((prev) => ({
+      ...prev,
+      semester: { ...prev.semester, ...patch },
+    }));
+  };
+
   const handleUpdatePreferences = (patch: Partial<UserPreferences>) => {
     setState((prev) => ({
       ...prev,
@@ -392,9 +406,13 @@ export default function App() {
       {activeView === 'today' && (
         <TodaysAttendanceView
           profile={state.profile}
+          semester={state.semester}
           subjects={state.subjects}
           timetableSlots={state.timetableSlots}
           attendanceLogs={state.attendanceLogs}
+          focusedDate={focusedAttendanceDate}
+          onClearFocusedDate={() => setFocusedAttendanceDate(null)}
+          onUpdateSemester={handleUpdateSemester}
           onSaveDayLogs={handleSaveDayLogs}
           onNavigate={handleNavigate}
         />
@@ -463,6 +481,8 @@ export default function App() {
           subjects={state.subjects}
           attendanceLogs={state.attendanceLogs}
           streakDays={streak.currentStreak}
+          onUpdateSemester={handleUpdateSemester}
+          onOpenDate={handleOpenDateInToday}
           onAddExport={handleAddExport}
           onNavigate={handleNavigate}
           onNotify={notify}
@@ -496,6 +516,7 @@ export default function App() {
           state={state}
           onChangeTheme={handleChangeTheme}
           onUpdateProfile={handleUpdateProfile}
+          onUpdateSemester={handleUpdateSemester}
           onUpdatePreferences={handleUpdatePreferences}
           onLoadDemoData={handleLoadDemoData}
           onImportState={handleImportState}
