@@ -165,4 +165,6 @@ export interface AttendStackStoreState {
   exports: ExportRecord[];
   chatHistory: ChatMessage[];
   earlyBirdLogged: boolean;
+  timetableSourceUrl?: string;
+  sharedTimetableId?: string;
 }

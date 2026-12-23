@@ -8,8 +8,12 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
-  HardDrive,
+  Cloud,
+  LogIn,
+  LogOut,
+  RefreshCw,
 } from 'lucide-react';
+import { User } from 'firebase/auth';
 import {
   AppView,
   AttendStackStoreState,
@@ -25,6 +29,11 @@ import { ProgressRing, PWAInstallButton, ToggleSwitch } from '../ui/Primitives';
 
 interface SettingsViewProps {
   state: AttendStackStoreState;
+  authUser: User | null;
+  cloudSyncing: boolean;
+  onGoogleSignIn: () => void;
+  onSignOut: () => void;
+  onSyncNow: () => void;
   onChangeTheme: (theme: ThemeMode) => void;
   onUpdateProfile: (patch: Partial<Profile>) => void;
   onUpdateSemester: (patch: Partial<Semester>) => void;
@@ -38,6 +47,11 @@ interface SettingsViewProps {
 
 export function SettingsView({
   state,
+  authUser,
+  cloudSyncing,
+  onGoogleSignIn,
+  onSignOut,
+  onSyncNow,
   onChangeTheme,
   onUpdateProfile,
   onUpdateSemester,
@@ -216,23 +230,71 @@ export function SettingsView({
             </div>
           </section>
 
-          {/* Local Storage Status Card */}
-          <section className="flex flex-col gap-3" aria-label="Storage">
+          {/* Google Login & Firebase Cloud Storage */}
+          <section className="flex flex-col gap-3" aria-label="Google Account and Firebase Storage">
             <h2 className="font-display text-base font-semibold text-on-surface">
-              Offline-First Storage
+              Google Login &amp; Firebase Cloud
             </h2>
-            <div className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
-                <HardDrive className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-on-surface">
-                  Local Device Storage Active
+            <div className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex flex-col gap-4">
+              {authUser ? (
+                <>
+                  <div className="flex items-center gap-3">
+                    {authUser.photoURL ? (
+                      <img
+                        src={authUser.photoURL}
+                        alt={authUser.displayName || 'Google profile'}
+                        referrerPolicy="no-referrer"
+                        className="w-10 h-10 rounded-full object-cover border border-primary shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+                        <Cloud className="w-5 h-5" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold text-on-surface truncate">
+                        {authUser.displayName || 'Google User'}
+                      </div>
+                      <div className="text-xs text-on-surface-variant truncate">
+                        {authUser.email}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      disabled={cloudSyncing}
+                      onClick={onSyncNow}
+                      className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-primary-container text-primary text-xs font-semibold hover:opacity-90 disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${cloudSyncing ? 'animate-spin' : ''}`} />
+                      <span>{cloudSyncing ? 'Syncing...' : 'Sync Now'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-surface-low border border-outline-variant text-xs font-semibold text-danger hover:border-danger"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <div className="text-xs text-on-surface-variant leading-relaxed">
+                    Sign in with Google to save your attendance logs, semester dates, and shareable Timetable URLs to Firebase Firestore.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onGoogleSignIn}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:opacity-90"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>Sign in with Google</span>
+                  </button>
                 </div>
-                <div className="text-xs text-on-surface-variant">
-                  Attendance logs, timetable, and settings save automatically on this device. Use JSON backup to transfer anytime.
-                </div>
-              </div>
+              )}
             </div>
           </section>
         </div>

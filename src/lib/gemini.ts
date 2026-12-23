@@ -256,6 +256,50 @@ export async function requestTimetableOcr(
   return { subjects, slots, usedFallback: false };
 }
 
+export async function requestTimetableFromUrl(url: string): Promise<OcrResponse> {
+  const res = await fetch('/api/timetable/from-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+
+  const data = (await res.json()) as {
+    subjects?: unknown[];
+    slots?: unknown[];
+    error?: string;
+  };
+
+  if (!res.ok) {
+    throw new Error(data.error || 'Could not import timetable from that URL.');
+  }
+
+  const subjects: OcrExtractedSubject[] = Array.isArray(data.subjects)
+    ? data.subjects
+        .filter((s): s is Record<string, unknown> => Boolean(s && typeof s === 'object'))
+        .map((s, idx) => ({
+          name: String(s.name || `Subject ${idx + 1}`).trim(),
+          code: String(s.code || `SUB${idx + 1}`).trim().toUpperCase(),
+          weekly_hours: Math.max(1, Number(s.weekly_hours) || 4),
+          color: typeof s.color === 'string' && s.color.startsWith('#') ? s.color : '#00E5FF',
+        }))
+    : [];
+
+  const slots: OcrExtractedSlot[] = Array.isArray(data.slots)
+    ? data.slots
+        .filter((sl): sl is Record<string, unknown> => Boolean(sl && typeof sl === 'object'))
+        .map((sl, idx) => ({
+          day_of_week: Math.min(7, Math.max(1, Number(sl.day_of_week) || 1)),
+          period_no: Math.min(12, Math.max(1, Number(sl.period_no) || (idx % 5) + 1)),
+          subject_name: String(sl.subject_name || 'Class Period').trim(),
+          start_time: String(sl.start_time || '09:00').trim(),
+          end_time: String(sl.end_time || '09:50').trim(),
+          room: typeof sl.room === 'string' ? sl.room.trim() : '',
+        }))
+    : [];
+
+  return { subjects, slots, usedFallback: false };
+}
+
 export async function requestLetterGeneration(params: {
   type: 'od' | 'leave';
   language: 'english' | 'tamil';

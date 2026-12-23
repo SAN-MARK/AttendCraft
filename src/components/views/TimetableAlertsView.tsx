@@ -10,6 +10,10 @@ import {
   ScanLine,
   Loader2,
   X,
+  Link2,
+  Share2,
+  Copy,
+  Check,
 } from 'lucide-react';
 import {
   AppAlert,
@@ -19,7 +23,13 @@ import {
   TimetableSlot,
 } from '../../types/attendstack';
 import { calculateSubjectBreakdown } from '../../lib/attendance';
-import { OcrExtractedSlot, OcrExtractedSubject, requestTimetableOcr } from '../../lib/gemini';
+import {
+  OcrExtractedSlot,
+  OcrExtractedSubject,
+  requestTimetableFromUrl,
+  requestTimetableOcr,
+} from '../../lib/gemini';
+import { fetchSharedTimetableById } from '../../lib/firestoreStore';
 import { DAY_NAMES } from '../../data/seedData';
 
 interface TimetableAlertsViewProps {
@@ -28,9 +38,12 @@ interface TimetableAlertsViewProps {
   timetableSlots: TimetableSlot[];
   attendanceLogs: AttendanceLog[];
   alerts: AppAlert[];
+  timetableSourceUrl?: string;
+  sharedTimetableId?: string;
   onSaveSlot: (slot: TimetableSlot) => void;
   onDeleteSlot: (slotId: string) => void;
-  onApplyOcrData: (subjects: OcrExtractedSubject[], slots: OcrExtractedSlot[]) => void;
+  onApplyOcrData: (subjects: OcrExtractedSubject[], slots: OcrExtractedSlot[], sourceUrl?: string) => void;
+  onPublishTimetableUrl: () => Promise<string | null>;
   onDismissAlert: (alertId: string) => void;
   onNotify: (text: string, tone?: 'success' | 'warning' | 'info') => void;
 }
@@ -41,9 +54,12 @@ export function TimetableAlertsView({
   timetableSlots,
   attendanceLogs,
   alerts,
+  timetableSourceUrl = '',
+  sharedTimetableId = '',
   onSaveSlot,
   onDeleteSlot,
   onApplyOcrData,
+  onPublishTimetableUrl,
   onDismissAlert,
   onNotify,
 }: TimetableAlertsViewProps) {
@@ -51,7 +67,15 @@ export function TimetableAlertsView({
   const [editingSlot, setEditingSlot] = useState<TimetableSlot | null>(null);
   const [isNewSlot, setIsNewSlot] = useState(false);
   const [ocrLoading, setOcrLoading] = useState(false);
+  const [urlInput, setUrlInput] = useState(timetableSourceUrl);
+  const [urlLoading, setUrlLoading] = useState(false);
+  const [shareLoading, setShareLoading] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const shareUrl = sharedTimetableId
+    ? `${window.location.origin}/?tt=${encodeURIComponent(sharedTimetableId)}`
+    : '';
 
   const daySlots = useMemo(
     () =>
@@ -140,6 +164,85 @@ export function TimetableAlertsView({
       onNotify(err instanceof Error ? err.message : 'Timetable OCR failed.', 'warning');
     } finally {
       setOcrLoading(false);
+    }
+  };
+
+  const handleImportFromUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = urlInput.trim();
+    if (!raw) {
+      onNotify('Paste an AttendStack share URL, .ics, JSON, or webpage timetable URL.', 'warning');
+      return;
+    }
+
+    setUrlLoading(true);
+    try {
+      // Check if it is an AttendStack shared timetable URL (?tt=...) or direct shareId
+      let shareId = '';
+      if (/^[a-zA-Z0-9_-]{4,128}$/.test(raw) && raw.startsWith('tt_')) {
+        shareId = raw;
+      } else {
+        try {
+          const parsed = new URL(raw);
+          const ttParam = parsed.searchParams.get('tt');
+          if (ttParam) shareId = ttParam;
+        } catch {
+          // handled by requestTimetableFromUrl validation
+        }
+      }
+
+      if (shareId) {
+        const shared = await fetchSharedTimetableById(shareId);
+        if (!shared || shared.slots.length === 0) {
+          onNotify('Shared timetable URL not found or has no periods.', 'warning');
+          return;
+        }
+        onApplyOcrData(shared.subjects, shared.slots, raw);
+        onNotify(`Imported "${shared.title}" (${shared.slots.length} slots) from Timetable URL!`, 'success');
+        return;
+      }
+
+      const res = await requestTimetableFromUrl(raw);
+      if (res.slots.length === 0) {
+        onNotify('No timetable periods were found at that URL.', 'warning');
+        return;
+      }
+      onApplyOcrData(res.subjects, res.slots, raw);
+      onNotify(`Imported ${res.slots.length} periods from Timetable URL!`, 'success');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Failed to import timetable from URL.', 'warning');
+    } finally {
+      setUrlLoading(false);
+    }
+  };
+
+  const handleGenerateShareUrl = async () => {
+    setShareLoading(true);
+    try {
+      const url = await onPublishTimetableUrl();
+      if (url) {
+        try {
+          await navigator.clipboard.writeText(url);
+          setCopiedShare(true);
+          window.setTimeout(() => setCopiedShare(false), 2200);
+        } catch {
+          // ignore clipboard errors
+        }
+      }
+    } finally {
+      setShareLoading(false);
+    }
+  };
+
+  const handleCopyShareUrl = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedShare(true);
+      onNotify('Timetable URL copied to clipboard!', 'success');
+      window.setTimeout(() => setCopiedShare(false), 2200);
+    } catch {
+      onNotify('Copy failed — please select and copy the URL.', 'warning');
     }
   };
 
@@ -278,6 +381,82 @@ export function TimetableAlertsView({
               <span>Add Class Slot</span>
             </button>
           </div>
+
+          {/* Timetable URL Import & Share Card */}
+          <section
+            className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex flex-col gap-4 mt-2"
+            aria-label="Timetable URL"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Link2 className="w-5 h-5 text-primary shrink-0" />
+                <div>
+                  <h2 className="font-display text-base font-semibold text-on-surface">
+                    Timetable URL (Import &amp; Share)
+                  </h2>
+                  <p className="text-xs text-on-surface-variant">
+                    Import from a timetable link (.ics, JSON, college page, or AttendStack URL) or generate a live share link
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleImportFromUrl} className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="url"
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                placeholder="https://... (Timetable URL, .ics feed, or ?tt= share link)"
+                aria-label="Timetable URL"
+                className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-surface-low border border-outline-variant text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+              />
+              <button
+                type="submit"
+                disabled={urlLoading}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-primary-container border border-primary text-primary text-xs sm:text-sm font-semibold hover:opacity-90 disabled:opacity-60 whitespace-nowrap"
+              >
+                {urlLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />}
+                <span>{urlLoading ? 'Importing...' : 'Import URL'}</span>
+              </button>
+            </form>
+
+            <div className="pt-3 border-t border-outline-variant flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-on-surface-variant">
+                  Share your weekly timetable with classmates via Firebase URL
+                </span>
+                <button
+                  type="button"
+                  disabled={shareLoading}
+                  onClick={handleGenerateShareUrl}
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:opacity-90 disabled:opacity-60 whitespace-nowrap"
+                >
+                  {shareLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Share2 className="w-3.5 h-3.5" />}
+                  <span>{sharedTimetableId ? 'Update Share URL' : 'Create Timetable URL'}</span>
+                </button>
+              </div>
+
+              {shareUrl && (
+                <div className="flex items-center gap-2 bg-surface-low border border-outline-variant rounded-xl px-3 py-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={shareUrl}
+                    aria-label="Shareable Timetable URL"
+                    className="flex-1 bg-transparent text-xs font-mono text-on-surface focus:outline-none truncate"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyShareUrl}
+                    className="min-h-[34px] inline-flex items-center gap-1 px-2.5 rounded-lg bg-surface-card border border-outline-variant text-xs font-semibold text-primary hover:border-primary shrink-0"
+                  >
+                    {copiedShare ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedShare ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
 
         {/* Alert Feed */}

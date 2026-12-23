@@ -298,6 +298,227 @@ Reason: ${body?.reason || 'Participating in inter-collegiate technical symposium
     }
   });
 
+  app.post('/api/timetable/from-url', async (req, res) => {
+    const body = req.body as { url?: string };
+    const rawUrl = typeof body?.url === 'string' ? body.url.trim() : '';
+    if (!rawUrl || rawUrl.length > 500) {
+      res.status(400).json({ error: 'Please enter a valid timetable URL under 500 characters.' });
+      return;
+    }
+
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawUrl);
+    } catch {
+      res.status(400).json({ error: 'Invalid URL format. Include https:// or http://.' });
+      return;
+    }
+
+    if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+      res.status(400).json({ error: 'Only http:// and https:// timetable URLs are supported.' });
+      return;
+    }
+
+    const host = parsedUrl.hostname.toLowerCase();
+    const isPrivateOrLocal =
+      host === 'localhost' ||
+      host === '::1' ||
+      host.endsWith('.local') ||
+      host.startsWith('127.') ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host.startsWith('169.254.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+
+    if (isPrivateOrLocal) {
+      res.status(400).json({ error: 'Private or local network URLs cannot be fetched.' });
+      return;
+    }
+
+    try {
+      const upstream = await fetch(parsedUrl.toString(), {
+        headers: { Accept: 'application/json, text/calendar, text/html, text/plain;q=0.9' },
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (!upstream.ok) {
+        res.status(502).json({ error: `Could not load that URL (HTTP ${upstream.status}).` });
+        return;
+      }
+
+      const rawText = (await upstream.text()).slice(0, 400_000);
+      const trimmed = rawText.trim();
+
+      // 1. Direct JSON timetable payload
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          const json = JSON.parse(trimmed) as { subjects?: unknown[]; slots?: unknown[] };
+          if (Array.isArray(json.slots)) {
+            res.json({
+              subjects: Array.isArray(json.subjects) ? json.subjects : [],
+              slots: json.slots,
+              sourceType: 'json',
+            });
+            return;
+          }
+        } catch {
+          // continue to other parsers
+        }
+      }
+
+      // 2. iCalendar (.ics) timetable feed
+      if (trimmed.includes('BEGIN:VCALENDAR') || trimmed.includes('BEGIN:VEVENT')) {
+        const dayMap: Record<string, number> = { MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6, SU: 7 };
+        const palette = ['#00E5FF', '#10B981', '#F59E0B', '#A855F7', '#38BDF8', '#FB7185'];
+        const events = trimmed.split('BEGIN:VEVENT').slice(1);
+        const slotList: Array<{
+          day_of_week: number;
+          period_no: number;
+          subject_name: string;
+          start_time: string;
+          end_time: string;
+          room: string;
+        }> = [];
+        const subjectMap = new Map<string, { name: string; code: string; weekly_hours: number; color: string }>();
+        const perDayCounter = new Map<number, number>();
+
+        for (const ev of events) {
+          const summaryMatch = ev.match(/SUMMARY[^:]*:([^\r\n]+)/i);
+          const dtStartMatch = ev.match(/DTSTART[^:]*:(\d{8}T(\d{2})(\d{2}))/i);
+          const dtEndMatch = ev.match(/DTEND[^:]*:(\d{8}T(\d{2})(\d{2}))/i);
+          const locMatch = ev.match(/LOCATION[^:]*:([^\r\n]+)/i);
+          const byDayMatch = ev.match(/BYDAY=([A-Z,]+)/i);
+
+          const subjectName = (summaryMatch?.[1] ?? 'Class').trim().slice(0, 80);
+          const startTime = dtStartMatch ? `${dtStartMatch[2]}:${dtStartMatch[3]}` : '09:00';
+          const endTime = dtEndMatch ? `${dtEndMatch[2]}:${dtEndMatch[3]}` : '09:50';
+          const room = (locMatch?.[1] ?? '').trim().slice(0, 60);
+
+          let dows: number[] = [];
+          if (byDayMatch) {
+            dows = byDayMatch[1]
+              .split(',')
+              .map((d) => dayMap[d.slice(-2)])
+              .filter((n): n is number => Boolean(n));
+          } else if (dtStartMatch) {
+            const rawDate = dtStartMatch[1].slice(0, 8);
+            const dt = new Date(`${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}T00:00:00`);
+            const jsDay = dt.getDay();
+            dows = [jsDay === 0 ? 7 : jsDay];
+          }
+          if (dows.length === 0) dows = [1];
+
+          if (!subjectMap.has(subjectName)) {
+            subjectMap.set(subjectName, {
+              name: subjectName,
+              code: `TT${subjectMap.size + 1}`,
+              weekly_hours: 1,
+              color: palette[subjectMap.size % palette.length],
+            });
+          } else {
+            const existing = subjectMap.get(subjectName)!;
+            existing.weekly_hours += dows.length;
+          }
+
+          for (const dow of dows) {
+            const pNo = (perDayCounter.get(dow) ?? 0) + 1;
+            perDayCounter.set(dow, pNo);
+            slotList.push({
+              day_of_week: dow,
+              period_no: Math.min(12, pNo),
+              subject_name: subjectName,
+              start_time: startTime,
+              end_time: endTime,
+              room,
+            });
+          }
+        }
+
+        if (slotList.length > 0) {
+          res.json({
+            subjects: Array.from(subjectMap.values()),
+            slots: slotList.slice(0, 84),
+            sourceType: 'ics',
+          });
+          return;
+        }
+      }
+
+      // 3. HTML / Text Webpage via Gemini extraction
+      const ai = getGeminiClient();
+      if (!ai) {
+        res.status(503).json({
+          missingKey: true,
+          error: 'Webpage URL parsing needs GEMINI_API_KEY, or paste an AttendStack / JSON / .ics timetable URL.',
+        });
+        return;
+      }
+
+      const plainText = rawText
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 24000);
+
+      const interaction = await runInteractionWithModelFallback(ai, {
+        system_instruction:
+          'Extract college timetable subjects and weekly period slots from the provided webpage text into strict JSON. Use day_of_week integers 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat. Use 24-hour HH:MM strings for start_time and end_time.',
+        input: `Extract the weekly college timetable from this URL (${parsedUrl.toString()}):\n\n${plainText}`,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              subjects: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    name: { type: 'string' },
+                    code: { type: 'string' },
+                    weekly_hours: { type: 'integer' },
+                    color: { type: 'string' },
+                  },
+                  required: ['name', 'code', 'weekly_hours', 'color'],
+                },
+              },
+              slots: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    day_of_week: { type: 'integer' },
+                    period_no: { type: 'integer' },
+                    subject_name: { type: 'string' },
+                    start_time: { type: 'string' },
+                    end_time: { type: 'string' },
+                    room: { type: 'string' },
+                  },
+                  required: ['day_of_week', 'period_no', 'subject_name', 'start_time', 'end_time'],
+                },
+              },
+            },
+            required: ['subjects', 'slots'],
+          },
+        },
+      });
+
+      const rawJson = extractInteractionText(interaction) || '{}';
+      const parsed = JSON.parse(rawJson) as { subjects?: unknown[]; slots?: unknown[] };
+      res.json({
+        subjects: Array.isArray(parsed.subjects) ? parsed.subjects : [],
+        slots: Array.isArray(parsed.slots) ? parsed.slots : [],
+        sourceType: 'webpage',
+      });
+    } catch (err) {
+      const { status, message } = getApiErrorMessage(err);
+      res.status(status).json({ error: message });
+    }
+  });
+
   const httpServer = http.createServer(app);
 
   if (isProduction) {

@@ -14,7 +14,11 @@ import {
   Sun,
   Moon,
   HardDrive,
+  Cloud,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
+import { User } from 'firebase/auth';
 import { AppView, Profile } from '../../types/attendstack';
 import { useTheme } from '../../context/ThemeContext';
 import { OfflineIndicator, PWAInstallButton } from '../ui/Primitives';
@@ -26,6 +30,10 @@ interface AppShellProps {
   percent: number;
   streakDays: number;
   unreadAlertsCount: number;
+  authUser: User | null;
+  cloudSyncing: boolean;
+  onGoogleSignIn: () => void;
+  onSignOut: () => void;
   children: React.ReactNode;
 }
 
@@ -69,6 +77,10 @@ export function AppShell({
   percent,
   streakDays,
   unreadAlertsCount,
+  authUser,
+  cloudSyncing,
+  onGoogleSignIn,
+  onSignOut,
   children,
 }: AppShellProps) {
   const { resolvedTheme, toggleTheme } = useTheme();
@@ -161,10 +173,49 @@ export function AppShell({
               {streakDays}d streak
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant truncate">
-            <HardDrive className="w-3 h-3 text-primary shrink-0" />
-            <span>Saved Locally</span>
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant">
+            {authUser ? (
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                {authUser.photoURL ? (
+                  <img
+                    src={authUser.photoURL}
+                    alt={authUser.displayName || 'Google user'}
+                    referrerPolicy="no-referrer"
+                    className="w-6 h-6 rounded-full object-cover shrink-0"
+                  />
+                ) : (
+                  <Cloud className="w-4 h-4 text-success shrink-0" />
+                )}
+                <span className="text-[11px] font-medium text-on-surface truncate">
+                  {cloudSyncing ? 'Syncing...' : authUser.displayName || authUser.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="p-1 rounded-lg text-on-surface-variant hover:text-danger shrink-0 ml-auto"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onGoogleSignIn}
+                className="w-full min-h-[34px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-container text-primary text-xs font-semibold hover:opacity-90"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign in with Google</span>
+              </button>
+            )}
           </div>
+          {!authUser && (
+            <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant truncate">
+              <HardDrive className="w-3 h-3 text-primary shrink-0" />
+              <span>Offline Demo Mode</span>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -227,6 +278,34 @@ export function AppShell({
             >
               <SlidersHorizontal className="w-4 h-4" />
             </button>
+            {authUser ? (
+              <button
+                type="button"
+                onClick={() => onNavigate('settings')}
+                aria-label="Google Account"
+                className="min-h-[38px] min-w-[38px] rounded-xl flex items-center justify-center"
+              >
+                {authUser.photoURL ? (
+                  <img
+                    src={authUser.photoURL}
+                    alt={authUser.displayName || 'Account'}
+                    referrerPolicy="no-referrer"
+                    className="w-6 h-6 rounded-full object-cover border border-primary"
+                  />
+                ) : (
+                  <Cloud className="w-4 h-4 text-success" />
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onGoogleSignIn}
+                aria-label="Sign in with Google"
+                className="min-h-[36px] px-2.5 rounded-xl bg-primary-container text-primary text-[11px] font-semibold whitespace-nowrap"
+              >
+                Google Login
+              </button>
+            )}
           </div>
         </div>
 
