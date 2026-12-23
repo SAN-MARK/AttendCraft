@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AttendStack — Settings &amp; Appearance</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="57c41a0a07ae4016===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00E5FF',
+        'on-primary': '#001F24',
+        'primary-container': '#00363D',
+        'on-primary-container': '#9CF0FF',
+        'electric-cyan': '#00E5FF',
+        'surface': '#0A0E17',
+        'surface-container-low': '#0E1420',
+        'surface-container': '#131A26',
+        'surface-container-high': '#1B2436',
+        'on-surface': '#EEF0FE',
+        'on-surface-variant': '#A8ABB7',
+        'outline': '#434751',
+        'outline-variant': '#2C303A',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'danger': '#EF4444',
+        'on-danger': '#410004',
+        'danger-container': '#68000A',
+        'on-danger-container': '#FFDAD7',
+        'light-surface': '#F4F7FB',
+        'light-surface-container': '#FFFFFF',
+        'light-outline-variant': '#E2E8F0',
+        'light-primary': '#0284C7',
+        'light-on-primary': '#131313',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'card': '16px',
+        'card-lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col">
+
+    <!-- Top Header -->
+    <header class="px-lg pt-xl pb-md flex items-center justify-between gap-sm">
+      <div class="flex flex-col gap-xs">
+        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Preferences &amp; Rules</span>
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Settings</h1>
+      </div>
+      <span class="inline-flex items-center px-md py-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary" data-design-text-token="label-sm">Sem 4 • BCA</span>
+    </header>
+
+    <main class="flex-1 px-lg pb-3xl flex flex-col gap-lg">
+      <!-- Appearance Section -->
+      <section class="flex flex-col gap-sm" aria-label="Appearance">
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Appearance</h2>
+        <div class="grid grid-cols-3 gap-sm items-stretch" role="radiogroup" aria-label="Theme mode">
+          <button type="button" data-theme-choice="light" role="radio" aria-checked="false" class="theme-tile h-full bg-surface-container border border-outline-variant rounded-card p-md flex flex-col items-center justify-center gap-xs text-on-surface-variant transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">light_mode</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Light</span>
+          </button>
+          <button type="button" data-theme-choice="dark" role="radio" aria-checked="true" class="theme-tile h-full bg-primary-container border border-primary rounded-card p-md flex flex-col items-center justify-center gap-xs text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dark_mode</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Dark</span>
+          </button>
+          <button type="button" data-theme-choice="system" role="radio" aria-checked="false" class="theme-tile h-full bg-surface-container border border-outline-variant rounded-card p-md flex flex-col items-center justify-center gap-xs text-on-surface-variant transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">smartphone</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">System</span>
+          </button>
+        </div>
+
+        <!-- Live Mini Theme Preview Card -->
+        <div id="theme-preview-box" class="bg-surface-container border border-outline-variant rounded-card-lg p-lg flex items-center justify-between gap-md transition-colors duration-state-change">
+          <div class="flex items-center gap-md">
+            <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="5" class="text-outline-variant"></circle>
+                <circle id="preview-ring" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="34.7" class="text-primary"></circle>
+              </svg>
+              <span id="preview-pct" class="absolute font-headline text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">72%</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <span id="preview-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Live Preview</span>
+              <span id="preview-sub" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dark Theme active</span>
+            </div>
+          </div>
+          <span id="preview-pill" class="inline-flex items-center px-sm py-xs rounded-full bg-primary text-on-primary font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+        </div>
+      </section>
+
+      <!-- Academic Rules Section -->
+      <section class="flex flex-col gap-sm" aria-label="Academic Rules">
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Academic Rules</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-card-lg p-lg flex flex-col gap-lg">
+          <!-- Daily Class Hours Stepper -->
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Daily class hours</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Hours per college day</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <button id="hours-dec" type="button" aria-label="Decrease daily hours" class="w-8 h-8 rounded-sm bg-surface-container-high border border-outline-variant text-on-surface flex items-center justify-center font-label text-label-lg">−</button>
+              <span id="hours-val" class="w-6 text-center font-headline text-headline-sm text-primary tabular-nums" data-design-text-token="headline-sm">5</span>
+              <button id="hours-inc" type="button" aria-label="Increase daily hours" class="w-8 h-8 rounded-sm bg-surface-container-high border border-outline-variant text-on-surface flex items-center justify-center font-label text-label-lg">+</button>
+            </div>
+          </div>
+
+          <!-- Required Attendance Slider -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Required attendance</span>
+              <span id="req-pct-val" class="font-headline text-headline-sm text-primary tabular-nums" data-design-text-token="headline-sm">75%</span>
+            </div>
+            <input id="req-pct-slider" type="range" min="65" max="90" value="75" aria-label="Required attendance percentage" class="w-full accent-primary cursor-pointer">
+          </div>
+
+          <!-- Fine Amount -->
+          <div class="flex items-center justify-between gap-md pt-xs border-t border-outline-variant">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Fine amount</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Applied below 65%</span>
+            </div>
+            <span class="px-md py-xs rounded-sm bg-surface-container-high border border-outline-variant font-headline text-label-lg text-warning tabular-nums" data-design-text-token="label-lg">₹3,000</span>
+          </div>
+
+          <!-- OD Counts as Present Toggle -->
+          <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="flex items-center justify-between gap-md pt-xs border-t border-outline-variant cursor-pointer">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">OD counts as Present</span>
+            <button type="button" role="switch" aria-checked="true" class="pref-toggle relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary p-1 transition-colors duration-state-change">
+              <span class="toggle-thumb inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </label>
+        </div>
+      </section>
+
+      <!-- Notifications Section -->
+      <section class="flex flex-col gap-sm" aria-label="Notifications">
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Notifications</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-card-lg p-lg flex flex-col gap-md divide-y divide-outline-variant">
+          <label class="flex items-center justify-between gap-md cursor-pointer">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Low attendance alert</span>
+            <button type="button" role="switch" aria-checked="true" class="pref-toggle relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary p-1 transition-colors duration-state-change">
+              <span class="toggle-thumb inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </label>
+          <label class="flex items-center justify-between gap-md pt-md cursor-pointer">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Class reminder 10 mins before</span>
+            <button type="button" role="switch" aria-checked="true" class="pref-toggle relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary p-1 transition-colors duration-state-change">
+              <span class="toggle-thumb inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </label>
+          <label class="flex items-center justify-between gap-md pt-md cursor-pointer">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">OD deadline reminder</span>
+            <button type="button" role="switch" aria-checked="true" class="pref-toggle relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary p-1 transition-colors duration-state-change">
+              <span class="toggle-thumb inline-block h-5 w-5 translate-x-5 rounded-full bg-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </label>
+        </div>
+      </section>
+
+      <!-- Account / Data Section -->
+      <section class="flex flex-col gap-sm" aria-label="Account and Data">
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Account &amp; Data</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-card-lg divide-y divide-outline-variant overflow-hidden">
+          <button type="button" class="w-full px-lg py-md flex items-center justify-between text-on-surface hover:bg-surface-container-high transition-colors">
+            <span class="font-body text-body-md" data-design-text-token="body-md">Export backup</span>
+            <span class="material-symbols-outlined text-primary text-headline-sm" aria-hidden="true">cloud_download</span>
+          </button>
+          <button type="button" class="w-full px-lg py-md flex items-center justify-between text-warning hover:bg-surface-container-high transition-colors">
+            <span class="font-body text-body-md" data-design-text-token="body-md">Reset semester</span>
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">restart_alt</span>
+          </button>
+          <button type="button" class="w-full px-lg py-md flex items-center justify-between text-danger hover:bg-surface-container-high transition-colors">
+            <span class="font-body text-body-md" data-design-text-token="body-md">Sign out</span>
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">logout</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-container-low border-t border-outline-variant px-md py-sm" aria-label="Primary navigation">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="../todays-attendance/TodaysAttendance.html" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">today</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+          </a>
+        </li>
+        <li>
+          <a href="../stacker-dashboard/StackerDashboard.html" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">donut_large</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Stacker</span>
+          </a>
+        </li>
+        <li>
+          <a href="../maker-studio/MakerStudio.html" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">auto_awesome_mosaic</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Maker</span>
+          </a>
+        </li>
+        <li>
+          <a href="../semester-report/SemesterReport.html" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">assessment</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Report</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const tiles = document.querySelectorAll('.theme-tile');
+      const box = document.getElementById('theme-preview-box');
+      const title = document.getElementById('preview-title');
+      const sub = document.getElementById('preview-sub');
+      const pct = document.getElementById('preview-pct');
+      const ring = document.getElementById('preview-ring');
+      const pill = document.getElementById('preview-pill');
+
+      function applyPreview(mode) {
+        const isLight = mode === 'light';
+        box.classList.toggle('bg-light-surface-container', isLight);
+        box.classList.toggle('border-light-outline-variant', isLight);
+        box.classList.toggle('bg-surface-container', !isLight);
+        box.classList.toggle('border-outline-variant', !isLight);
+
+        [title, pct].forEach(el => {
+          el.classList.toggle('text-light-on-surface', isLight);
+          el.classList.toggle('text-on-surface', !isLight);
+        });
+        sub.classList.toggle('text-light-on-surface-variant', isLight);
+        sub.classList.toggle('text-on-surface-variant', !isLight);
+        sub.textContent = mode === 'light' ? 'Light Theme active' : mode === 'system' ? 'Follows OS theme' : 'Dark Theme active';
+
+        ring.classList.toggle('text-light-primary', isLight);
+        ring.classList.toggle('text-primary', !isLight);
+
+        pill.classList.toggle('bg-light-primary', isLight);
+        pill.classList.toggle('text-light-on-primary', isLight);
+        pill.classList.toggle('bg-primary', !isLight);
+        pill.classList.toggle('text-on-primary', !isLight);
+      }
+
+      tiles.forEach(tile => {
+        tile.addEventListener('click', function () {
+          const choice = tile.getAttribute('data-theme-choice');
+          tiles.forEach(t => {
+            const active = t === tile;
+            t.setAttribute('aria-checked', String(active));
+            t.classList.toggle('bg-primary-container', active);
+            t.classList.toggle('border-primary', active);
+            t.classList.toggle('text-primary', active);
+            t.classList.toggle('bg-surface-container', !active);
+            t.classList.toggle('border-outline-variant', !active);
+            t.classList.toggle('text-on-surface-variant', !active);
+          });
+          applyPreview(choice);
+        });
+      });
+
+      const hoursVal = document.getElementById('hours-val');
+      document.getElementById('hours-dec')?.addEventListener('click', () => {
+        const v = Math.max(1, parseInt(hoursVal.textContent, 10) - 1);
+        hoursVal.textContent = String(v);
+      });
+      document.getElementById('hours-inc')?.addEventListener('click', () => {
+        const v = Math.min(8, parseInt(hoursVal.textContent, 10) + 1);
+        hoursVal.textContent = String(v);
+      });
+
+      const slider = document.getElementById('req-pct-slider');
+      const sliderVal = document.getElementById('req-pct-val');
+      slider?.addEventListener('input', () => {
+        sliderVal.textContent = slider.value + '%';
+      });
+
+      document.querySelectorAll('.pref-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('aria-checked') !== 'true';
+          btn.setAttribute('aria-checked', String(next));
+          btn.classList.toggle('bg-primary', next);
+          btn.classList.toggle('bg-surface-container-high', !next);
+          const thumb = btn.querySelector('.toggle-thumb');
+          thumb.classList.toggle('translate-x-5', next);
+          thumb.classList.toggle('bg-on-primary', next);
+          thumb.classList.toggle('translate-x-0', !next);
+          thumb.classList.toggle('bg-on-surface-variant', !next);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

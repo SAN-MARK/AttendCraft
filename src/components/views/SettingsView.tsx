@@ -1,0 +1,431 @@
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  Sun,
+  Moon,
+  Smartphone,
+  Download,
+  Upload,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  HardDrive,
+} from 'lucide-react';
+import {
+  AppView,
+  AttendStackStoreState,
+  Profile,
+  ThemeMode,
+  UserPreferences,
+} from '../../types/attendstack';
+import { calculateAttendanceMetrics } from '../../lib/attendance';
+import { triggerFileDownload } from '../../lib/exports';
+import { useTheme } from '../../context/ThemeContext';
+import { ProgressRing, PWAInstallButton, ToggleSwitch } from '../ui/Primitives';
+
+interface SettingsViewProps {
+  state: AttendStackStoreState;
+  onChangeTheme: (theme: ThemeMode) => void;
+  onUpdateProfile: (patch: Partial<Profile>) => void;
+  onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
+  onLoadDemoData: () => void;
+  onImportState: (next: AttendStackStoreState) => void;
+  onResetSemester: () => void;
+  onNavigate: (view: AppView) => void;
+  onNotify: (text: string, tone?: 'success' | 'warning' | 'info') => void;
+}
+
+export function SettingsView({
+  state,
+  onChangeTheme,
+  onUpdateProfile,
+  onUpdatePreferences,
+  onLoadDemoData,
+  onImportState,
+  onResetSemester,
+  onNavigate,
+  onNotify,
+}: SettingsViewProps) {
+  const { profile, semester, preferences, attendanceLogs } = state;
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const importRef = useRef<HTMLInputElement>(null);
+
+  const overall = useMemo(
+    () =>
+      calculateAttendanceMetrics(attendanceLogs, {
+        targetPercentage: profile.target_percentage,
+        odCountsAsPresent: profile.od_counts_as_present,
+        fineRule: profile.fine_rule,
+      }),
+    [attendanceLogs, profile],
+  );
+
+  const handleSelectTheme = (mode: ThemeMode) => {
+    setTheme(mode);
+    onChangeTheme(mode);
+  };
+
+  const handleExportBackup = () => {
+    const json = JSON.stringify(state, null, 2);
+    const fileName = `AttendStack_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    triggerFileDownload(fileName, json, 'application/json;charset=utf-8');
+    onNotify(`Backup exported as ${fileName}`, 'success');
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as AttendStackStoreState;
+      if (!parsed.profile || !Array.isArray(parsed.subjects)) {
+        onNotify('Invalid backup file format.', 'warning');
+        return;
+      }
+      onImportState(parsed);
+      onNotify('Backup restored successfully!', 'success');
+    } catch {
+      onNotify('Could not read backup JSON file.', 'warning');
+    }
+  };
+
+  const themeOptions: Array<{
+    id: ThemeMode;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: 'light', label: 'Light Theme', icon: Sun },
+    { id: 'dark', label: 'Dark Theme', icon: Moon },
+    { id: 'system', label: 'System Default', icon: Smartphone },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <input
+        ref={importRef}
+        type="file"
+        accept="application/json"
+        onChange={handleImportFile}
+        className="hidden"
+      />
+
+      {/* Header */}
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-sm text-on-surface-variant">Preferences &amp; Storage</span>
+          <h1 className="font-display text-2xl font-bold text-on-surface tracking-tight">
+            Settings &amp; Appearance
+          </h1>
+        </div>
+        <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-surface-card border border-outline-variant text-xs font-semibold text-primary whitespace-nowrap">
+          {semester.name} · {profile.degree}
+        </span>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column */}
+        <div className="lg:col-span-6 flex flex-col gap-5">
+          {/* Appearance */}
+          <section className="flex flex-col gap-3" aria-label="Appearance">
+            <h2 className="font-display text-base font-semibold text-on-surface">Appearance</h2>
+            <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Theme mode">
+              {themeOptions.map((opt) => {
+                const Icon = opt.icon;
+                const active = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleSelectTheme(opt.id)}
+                    className={`min-h-[82px] rounded-2xl border p-3 flex flex-col items-center justify-center gap-2 transition-colors ${
+                      active
+                        ? 'bg-primary-container border-primary text-primary'
+                        : 'bg-surface-card border-outline-variant text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-center leading-tight">{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Live Preview Card */}
+            <div className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <ProgressRing
+                  percent={overall.percent}
+                  size={56}
+                  strokeWidth={5}
+                  colorClass="text-primary"
+                  label={`${Math.round(overall.percent)}%`}
+                />
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-display text-sm font-semibold text-on-surface">
+                    Live Preview
+                  </span>
+                  <span className="text-xs text-on-surface-variant">
+                    {theme === 'system'
+                      ? `System (${resolvedTheme === 'dark' ? 'Dark' : 'Light'}) active`
+                      : theme === 'light'
+                        ? 'Light Theme active'
+                        : 'Dark Theme active'}
+                  </span>
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-semibold">
+                Active
+              </span>
+            </div>
+          </section>
+
+          {/* Notifications */}
+          <section className="flex flex-col gap-3" aria-label="Notifications">
+            <h2 className="font-display text-base font-semibold text-on-surface">Notifications</h2>
+            <div className="bg-surface-card border border-outline-variant rounded-2xl divide-y divide-outline-variant px-5">
+              <div className="py-4 flex items-center justify-between gap-4">
+                <span className="text-sm text-on-surface">Low attendance alert</span>
+                <ToggleSwitch
+                  checked={preferences.notify_low_attendance}
+                  onChange={(next) => onUpdatePreferences({ notify_low_attendance: next })}
+                  ariaLabel="Low attendance alert"
+                />
+              </div>
+              <div className="py-4 flex items-center justify-between gap-4">
+                <span className="text-sm text-on-surface">Class reminder 10 mins before</span>
+                <ToggleSwitch
+                  checked={preferences.notify_class_reminder}
+                  onChange={(next) => onUpdatePreferences({ notify_class_reminder: next })}
+                  ariaLabel="Class reminder 10 mins before"
+                />
+              </div>
+              <div className="py-4 flex items-center justify-between gap-4">
+                <span className="text-sm text-on-surface">OD deadline reminder</span>
+                <ToggleSwitch
+                  checked={preferences.notify_od_deadline}
+                  onChange={(next) => onUpdatePreferences({ notify_od_deadline: next })}
+                  ariaLabel="OD deadline reminder"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Local Storage Status Card */}
+          <section className="flex flex-col gap-3" aria-label="Storage">
+            <h2 className="font-display text-base font-semibold text-on-surface">
+              Offline-First Storage
+            </h2>
+            <div className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <HardDrive className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-on-surface">
+                  Local Device Storage Active
+                </div>
+                <div className="text-xs text-on-surface-variant">
+                  Attendance logs, timetable, and settings save automatically on this device. Use JSON backup to transfer anytime.
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Right Column */}
+        <div className="lg:col-span-6 flex flex-col gap-5">
+          {/* Academic Rules */}
+          <section className="flex flex-col gap-3" aria-label="Academic Rules">
+            <h2 className="font-display text-base font-semibold text-on-surface">Academic Rules</h2>
+            <div className="bg-surface-card border border-outline-variant rounded-2xl p-5 flex flex-col gap-5">
+              {/* Daily Hours Stepper */}
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <div className="text-sm font-semibold text-on-surface">Daily class hours</div>
+                  <div className="text-xs text-on-surface-variant">Hours per college day</div>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    aria-label="Decrease daily hours"
+                    onClick={() =>
+                      onUpdateProfile({ daily_hours: Math.max(1, profile.daily_hours - 1) })
+                    }
+                    className="w-9 h-9 rounded-xl bg-surface-high border border-outline-variant text-on-surface font-semibold hover:border-primary"
+                  >
+                    −
+                  </button>
+                  <span className="w-6 text-center font-display text-base font-bold text-primary tabular-nums">
+                    {profile.daily_hours}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase daily hours"
+                    onClick={() =>
+                      onUpdateProfile({ daily_hours: Math.min(8, profile.daily_hours + 1) })
+                    }
+                    className="w-9 h-9 rounded-xl bg-surface-high border border-outline-variant text-on-surface font-semibold hover:border-primary"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Target Attendance Slider */}
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-on-surface">Required attendance</span>
+                  <span className="font-display text-base font-bold text-primary tabular-nums">
+                    {profile.target_percentage}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={65}
+                  max={90}
+                  value={profile.target_percentage}
+                  onChange={(e) =>
+                    onUpdateProfile({ target_percentage: Number(e.target.value) })
+                  }
+                  className="w-full attend-slider cursor-pointer"
+                />
+              </div>
+
+              {/* Fine Rule */}
+              <div className="grid grid-cols-2 gap-3 pt-4 border-t border-outline-variant">
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-on-surface-variant">Fine Amount (₹)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={500}
+                    value={profile.fine_rule.fine}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        fine_rule: {
+                          ...profile.fine_rule,
+                          fine: Math.max(0, Number(e.target.value)),
+                        },
+                      })
+                    }
+                    className="min-h-[38px] px-3 rounded-xl bg-surface-high border border-outline-variant font-display text-sm font-semibold text-warning tabular-nums"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-on-surface-variant">Fine Below (%)</span>
+                  <input
+                    type="number"
+                    min={50}
+                    max={80}
+                    value={profile.fine_rule.below}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        fine_rule: {
+                          ...profile.fine_rule,
+                          below: Math.min(80, Math.max(50, Number(e.target.value))),
+                        },
+                      })
+                    }
+                    className="min-h-[38px] px-3 rounded-xl bg-surface-high border border-outline-variant font-display text-sm font-semibold text-on-surface tabular-nums"
+                  />
+                </label>
+              </div>
+
+              {/* OD Counts as Present */}
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-outline-variant">
+                <span className="text-sm font-semibold text-on-surface">OD counts as Present</span>
+                <ToggleSwitch
+                  checked={profile.od_counts_as_present}
+                  onChange={(next) => onUpdateProfile({ od_counts_as_present: next })}
+                  ariaLabel="OD counts as Present"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Account & Data */}
+          <section className="flex flex-col gap-3" aria-label="Account and Data">
+            <h2 className="font-display text-base font-semibold text-on-surface">Data &amp; Actions</h2>
+            <div className="bg-surface-card border border-outline-variant rounded-2xl divide-y divide-outline-variant overflow-hidden">
+              <button
+                type="button"
+                onClick={onLoadDemoData}
+                className="w-full px-5 py-4 flex items-center justify-between text-sm font-medium text-on-surface hover:bg-surface-high transition-colors"
+              >
+                <span>Load Demo Data (Sem 4 BCA)</span>
+                <Sparkles className="w-4 h-4 text-primary" />
+              </button>
+              <button
+                type="button"
+                onClick={handleExportBackup}
+                className="w-full px-5 py-4 flex items-center justify-between text-sm font-medium text-on-surface hover:bg-surface-high transition-colors"
+              >
+                <span>Export backup (JSON)</span>
+                <Download className="w-4 h-4 text-primary" />
+              </button>
+              <button
+                type="button"
+                onClick={() => importRef.current?.click()}
+                className="w-full px-5 py-4 flex items-center justify-between text-sm font-medium text-on-surface hover:bg-surface-high transition-colors"
+              >
+                <span>Restore backup (JSON)</span>
+                <Upload className="w-4 h-4 text-success" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('setup')}
+                className="w-full px-5 py-4 flex items-center justify-between text-sm font-medium text-on-surface hover:bg-surface-high transition-colors"
+              >
+                <span>Open Setup Wizard &amp; Subjects</span>
+                <SlidersHorizontal className="w-4 h-4 text-on-surface-variant" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmResetOpen(true)}
+                className="w-full px-5 py-4 flex items-center justify-between text-sm font-medium text-danger hover:bg-surface-high transition-colors"
+              >
+                <span>Reset semester</span>
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
+
+            <PWAInstallButton />
+          </section>
+        </div>
+      </div>
+
+      {/* Confirm Reset Modal */}
+      {confirmResetOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-surface-card border border-outline-variant rounded-2xl p-6 flex flex-col gap-4 shadow-2xl">
+            <h2 className="font-display text-lg font-bold text-on-surface">Reset semester logs?</h2>
+            <p className="text-sm text-on-surface-variant">
+              This clears attendance logs, OD requests, and badges for a fresh {semester.name} start while keeping your subjects. You can restore Sem 4 sample data anytime via &ldquo;Load Demo Data&rdquo;.
+            </p>
+            <div className="flex items-center justify-end gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmResetOpen(false)}
+                className="px-4 py-2 rounded-xl bg-surface-low border border-outline-variant text-sm font-semibold text-on-surface"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onResetSemester();
+                  setConfirmResetOpen(false);
+                }}
+                className="px-4 py-2 rounded-xl bg-danger text-on-danger text-sm font-semibold hover:opacity-90"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

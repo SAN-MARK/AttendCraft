@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AttendStack — Stacker Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="57c41a0a07ae4016===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00E5FF',
+        'on-primary': '#001F24',
+        'primary-container': '#00363D',
+        'on-primary-container': '#9CF0FF',
+        'electric-cyan': '#00E5FF',
+        'surface': '#0A0E17',
+        'surface-container-low': '#0E1420',
+        'surface-container': '#131A26',
+        'surface-container-high': '#1B2436',
+        'on-surface': '#EEF0FE',
+        'on-surface-variant': '#A8ABB7',
+        'outline': '#434751',
+        'outline-variant': '#2C303A',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'danger': '#EF4444',
+        'on-danger': '#410004',
+        'danger-container': '#68000A',
+        'on-danger-container': '#FFDAD7',
+        'light-surface': '#F4F7FB',
+        'light-surface-container': '#FFFFFF',
+        'light-outline-variant': '#E2E8F0',
+        'light-primary': '#0284C7',
+        'light-on-primary': '#131313',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'card': '16px',
+        'card-lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-surface flex flex-col">
+
+    <!-- Top Header -->
+    <header class="px-lg pt-xl pb-md flex items-center justify-between gap-sm">
+      <div class="flex flex-col gap-xs">
+        <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">PERI College • BCA</span>
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Stacker Dashboard</h1>
+      </div>
+      <span class="inline-flex items-center px-md py-xs rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-primary" data-design-text-token="label-sm">Sem 4</span>
+    </header>
+
+    <main class="flex-1 px-lg pb-3xl flex flex-col gap-md">
+      <!-- Big Overall % Progress Ring Card -->
+      <section class="bg-surface-container border border-outline-variant rounded-card-lg p-lg flex items-center gap-lg">
+        <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+          <svg class="w-28 h-28 -rotate-90" viewBox="0 0 112 112" aria-hidden="true">
+            <circle cx="56" cy="56" r="46" fill="none" stroke="currentColor" stroke-width="9" class="text-surface-container-high"></circle>
+            <!-- 72.4% progress -->
+            <circle cx="56" cy="56" r="46" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="79.8" class="text-primary"></circle>
+            <!-- 75% target marker tick -->
+            <line x1="10" y1="56" x2="18" y2="56" stroke="currentColor" stroke-width="3" class="text-success"></line>
+          </svg>
+          <div class="absolute flex flex-col items-center">
+            <span class="font-headline text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">72.4%</span>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Goal 75%</span>
+          </div>
+        </div>
+
+        <div class="flex-1 flex flex-col gap-sm">
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">OVERALL STANDING</span>
+          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">2.6% short of the 75% University of Madras requirement.</p>
+          <div class="flex items-center gap-xs text-success">
+            <span class="w-2 h-2 rounded-full bg-success"></span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">75% target marker</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fine Risk Alert Card -->
+      <section class="bg-danger-container border border-danger rounded-card p-lg flex items-start gap-md">
+        <span class="material-symbols-outlined text-on-danger-container text-headline-md shrink-0" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-sm text-on-danger-container tabular-nums" data-design-text-token="headline-sm">Below 75% — Fine Risk: ₹3,000</h2>
+          <p class="font-body text-body-sm text-on-danger-container" data-design-text-token="body-sm">Condonation fee applies if semester ends below 65%. Keep attending labs to stay clear.</p>
+        </div>
+      </section>
+
+      <!-- Bunk Calculator Card -->
+      <section class="bg-surface-container border border-outline-variant rounded-card p-lg flex items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">BUNK CALCULATOR</span>
+          <h2 class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">Attend next 5 classes to reach 75%</h2>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">1 full day of 5/5 Present brings you to 75.1%.</p>
+        </div>
+        <div class="w-11 h-11 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calculate</span>
+        </div>
+      </section>
+
+      <!-- Subject-wise Progress Bars -->
+      <section class="bg-surface-container border border-outline-variant rounded-card-lg p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Subject Breakdown</h2>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">75% Rule</span>
+        </div>
+
+        <!-- Data Structures 68% -->
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Data Structures</span>
+            <div class="flex items-center gap-sm">
+              <span class="font-headline text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">68%</span>
+              <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-sm py-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-sm">
+                <span data-design-text-token="label-sm">Danger</span>
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full w-[68%] rounded-full bg-danger"></div>
+          </div>
+        </div>
+
+        <!-- Statistics I 79% -->
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Statistics I</span>
+            <div class="flex items-center gap-sm">
+              <span class="font-headline text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">79%</span>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                <span data-design-text-token="label-sm">Safe</span>
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full w-[79%] rounded-full bg-success"></div>
+          </div>
+        </div>
+
+        <!-- Tamil III 74% -->
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Tamil III</span>
+            <div class="flex items-center gap-sm">
+              <span class="font-headline text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">74%</span>
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                <span data-design-text-token="label-sm">Warning</span>
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full w-[74%] rounded-full bg-warning"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overall Totals Grid -->
+      <section class="grid grid-cols-4 gap-sm items-stretch">
+        <div class="bg-surface-container border border-outline-variant rounded-card p-md flex flex-col items-center gap-xs">
+          <span class="font-headline text-headline-sm text-success tabular-nums" data-design-text-token="headline-sm">112</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Present</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-card p-md flex flex-col items-center gap-xs">
+          <span class="font-headline text-headline-sm text-danger tabular-nums" data-design-text-token="headline-sm">48</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Absent</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-card p-md flex flex-col items-center gap-xs">
+          <span class="font-headline text-headline-sm text-primary tabular-nums" data-design-text-token="headline-sm">14</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">OD</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-card p-md flex flex-col items-center gap-xs">
+          <span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">174</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Total</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-container-low border-t border-outline-variant px-md py-sm" aria-label="Primary navigation">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="../todays-attendance/TodaysAttendance.html" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">today</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+          </a>
+        </li>
+        <li>
+          <a href="../stacker-dashboard/StackerDashboard.html" aria-current="page" class="flex flex-col items-center gap-xs py-xs text-primary">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">donut_large</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Stacker</span>
+          </a>
+        </li>
+        <li>
+          <a href="../maker-studio/MakerStudio.html" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">auto_awesome_mosaic</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Maker</span>
+          </a>
+        </li>
+        <li>
+          <a href="../semester-report/SemesterReport.html" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">assessment</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Report</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+
+</body></html>

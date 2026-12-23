@@ -1,0 +1,6 @@
+{
+  "name": "AttendStack",
+  "description": "Smart college attendance tracker, bunk calculator, Tanglish AI advisor, timetable OCR, and document maker studio for University of Madras students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
