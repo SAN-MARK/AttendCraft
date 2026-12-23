@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import {
   AppView,
   AttendanceLog,
@@ -30,6 +31,7 @@ import {
 import { OcrExtractedSlot, OcrExtractedSubject } from './lib/gemini';
 import { useTheme } from './context/ThemeContext';
 import { AppShell } from './components/layout/AppShell';
+import { SPLASH_SESSION_KEY, SplashScreen } from './components/SplashScreen';
 import { ToastBanner, ToastMessage } from './components/ui/Primitives';
 import { TodaysAttendanceView } from './components/views/TodaysAttendanceView';
 import { StackerDashboardView } from './components/views/StackerDashboardView';
@@ -45,6 +47,13 @@ export default function App() {
   const [state, setState] = useState<AttendStackStoreState>(() => loadStoredState());
   const [activeView, setActiveView] = useState<AppView>('today');
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(SPLASH_SESSION_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
 
   const { setTheme } = useTheme();
 
@@ -365,15 +374,20 @@ export default function App() {
   };
 
   return (
-    <AppShell
-      activeView={activeView}
-      onNavigate={handleNavigate}
-      profile={state.profile}
-      percent={overall.percent}
-      streakDays={streak.currentStreak}
-      unreadAlertsCount={unreadAlertsCount}
-    >
-      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+    <>
+      <AnimatePresence>
+        {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+      </AnimatePresence>
+
+      <AppShell
+        activeView={activeView}
+        onNavigate={handleNavigate}
+        profile={state.profile}
+        percent={overall.percent}
+        streakDays={streak.currentStreak}
+        unreadAlertsCount={unreadAlertsCount}
+      >
+        <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
 
       {activeView === 'today' && (
         <TodaysAttendanceView
@@ -491,5 +505,6 @@ export default function App() {
         />
       )}
     </AppShell>
+    </>
   );
 }
